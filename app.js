@@ -108,7 +108,7 @@ categorias:
         mes_lancamento: "Março"
         cast: "Ryan Gosling, Sandra Hüller, James Ortiz, Lionel Boyce, Ken Leung"
         synopsis: "O professor de ciências Ryland Grace desperta sem memória em uma nave interestelar a anos-luz da Terra e precisa usar seu conhecimento científico e uma aliança inesperada para salvar o Sol da extinção."
-        poster: "http://www.impawards.com/2026/posters/project_hail_mary.jpg"
+        poster: "./assets/project-hail-mary.jpg"
 
       - id: "the_super_mario_galaxy_movie"
         titulo: "The Super Mario Galaxy Movie"
@@ -120,7 +120,7 @@ categorias:
         mes_lancamento: "Abril"
         cast: "Chris Pratt, Anya Taylor-Joy, Charlie Day, Jack Black, Benny Safdie, Keegan-Michael Key"
         synopsis: "Com Bowser sob custódia no Reino dos Cogumelos, Mario, Luigi e Peach partem em uma jornada cósmica pelo espaço ao lado de Rosalina para deter os planos intergalácticos de Bowser Jr."
-        poster: "http://www.impawards.com/2026/posters/super_mario_galaxy_movie_ver2.jpg"
+        poster: "./assets/super-mario-galaxy.jpg"
 
       - id: "mortal_kombat_ii"
         titulo: "Mortal Kombat II"
@@ -180,7 +180,7 @@ categorias:
         mes_lancamento: "Outubro / Novembro"
         cast: "Andrew Koji, Noah Centineo, Callina Liang, David Dastmalchian, Jason Momoa, Cody Rhodes, Roman Reigns"
         synopsis: "Recrutados por Chun-Li para um torneio mundial de artes marciais, os rivais e irmãos de treino Ryu e Ken precisam superar suas diferenças para deter os planos sombrios do ditador M. Bison."
-        poster: "http://www.impawards.com/2026/posters/street_fighter.jpg"
+        poster: "./assets/street-fighter.jpg"
 
       - id: "avengers_doomsday"
         titulo: "Avengers: Doomsday"
@@ -192,7 +192,7 @@ categorias:
         mes_lancamento: "Dezembro"
         cast: "Chris Hemsworth, Anthony Mackie, Paul Rudd, Tom Hiddleston, Pedro Pascal, Vanessa Kirby, Joseph Quinn, Ebon Moss-Bachrach, Robert Downey Jr."
         synopsis: "Os maiores heróis da Marvel se reúnem diante de uma ameaça capaz de colocar em risco diferentes mundos e futuros da humanidade."
-        poster: "http://www.impawards.com/2026/posters/avengers_doomsday.jpg"
+        poster: "./assets/avengers-doomsday.jpg"
 `;
 
         // Estado da aplicação
