@@ -1,0 +1,129 @@
+body {
+            background: linear-gradient(160deg, #E2E8F0 0%, #EEF2F7 42%, #E0E7FF 100%);
+            background-attachment: fixed;
+            color: #0F172A;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Estilos suaves para Drag and Drop */
+        .draggable-card {
+            transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .draggable-card.dragging {
+            opacity: 0.45;
+            transform: scale(0.98);
+        }
+
+        .drop-zone {
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .drop-zone.drag-over {
+            border-color: #2563EB !important;
+            background-color: #DBEAFE !important;
+            transform: scale(1.012);
+            box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.22);
+        }
+
+        /* Animações CSS para a revelação dramática dos resultados */
+        @keyframes revealFadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(22px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes podiumSpotlight {
+            0% {
+                opacity: 0;
+                transform: translateY(32px) scale(0.88);
+                filter: blur(4px);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-6px) scale(1.03);
+                filter: blur(0);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes goldGlowPulse {
+            0%, 100% {
+                box-shadow: 0 0 24px rgba(251, 191, 36, 0.35), 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+            }
+            50% {
+                box-shadow: 0 0 42px rgba(251, 191, 36, 0.65), 0 22px 48px -10px rgba(251, 191, 36, 0.25);
+            }
+        }
+
+        @keyframes carouselPopIn {
+            0% {
+                opacity: 0;
+                transform: translateX(36px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        /* Efeito dramático adicional ao surgir o filme na tela */
+        @keyframes dramaticFilmEntrance {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) scale(0.92);
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55);
+            }
+            45% {
+                opacity: 1;
+                box-shadow: 0 0 28px 6px rgba(59, 130, 246, 0.35);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+
+        .reveal-item-anim {
+            animation: revealFadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .podium-reveal-anim {
+            animation: podiumSpotlight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .podium-winner-glow {
+            animation: podiumSpotlight 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards, goldGlowPulse 3s ease-in-out 0.85s infinite;
+        }
+
+        .carousel-card-anim {
+            animation: carouselPopIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, dramaticFilmEntrance 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Barra de rolagem estilizada em azul/cinza */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }

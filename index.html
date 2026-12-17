@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosso Oscar 2026 — Cédula Oficial de Votação</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- js-yaml para leitura e parsing de candidates.yaml -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+    
+    <!-- Google Fonts: Inter e Playfair Display para elegância editorial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    
+
+    
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-blue-200 selection:text-blue-950">
+
+    <!-- Título Principal Fixo (Sticky) em Tons de Azul e Cinza ao Rolar -->
+    <div id="sticky-title-bar" class="sticky top-0 z-40 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-800 text-white border-b border-blue-800/60 shadow-md backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-300/30 flex items-center justify-center text-amber-300 shadow-inner">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.8 8.6L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.6L12 2Z"/>
+                    </svg>
+                </span>
+                <span class="font-serif text-lg sm:text-xl font-bold tracking-tight text-white">
+                    Nosso Oscar 2026
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-blue-100">
+                <!-- Navegação entre Página de Votação e Página de Resultados -->
+                <div class="inline-flex rounded-full bg-slate-950/70 p-1 border border-blue-700/60">
+                    <button
+                        type="button"
+                        id="nav-voting-btn"
+                        onclick="switchPage('voting')"
+                        class="px-3 py-1 rounded-full font-semibold transition-all cursor-pointer bg-blue-600 text-white shadow-2xs"
+                    >
+                        Votação
+                    </button>
+                    <button
+                        type="button"
+                        id="nav-results-btn"
+                        onclick="switchPage('results')"
+                        class="px-3 py-1 rounded-full font-semibold transition-all cursor-pointer text-blue-200 hover:text-white flex items-center gap-1.5"
+                    >
+                        <span>Resultados</span>
+                        <span id="nav-votes-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400/25 text-amber-200 border border-amber-300/30">0</span>
+                    </button>
+                </div>
+
+                <span id="sticky-progress-pill" class="hidden sm:inline-block px-3 py-1 rounded-full bg-sky-500/20 border border-sky-300/30 text-sky-100 font-semibold">
+                    0/0
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Header em Tons de Azul, Cinza Ardósia e Pastéis -->
+    <header class="relative overflow-hidden bg-gradient-to-br from-slate-800 via-blue-900 to-slate-900 text-white border-b border-slate-700/80 shadow-lg">
+        <!-- Detalhes decorativos pastéis translúcidos -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-400/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-indigo-400/15 blur-3xl"></div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-200/15 border border-blue-200/30 text-sky-200 text-xs font-semibold tracking-widest uppercase mb-5">
+                <span>Edição 2026</span>
+                <span>•</span>
+                <span id="header-mode-label">Votação Preferencial</span>
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-5 drop-shadow-xs">
+                Nosso Oscar 2026
+            </h1>
+
+            <p id="header-subtitle" class="max-w-3xl mx-auto text-base sm:text-lg text-slate-200 leading-relaxed mb-8 font-normal">
+                Qual será o melhor filme de 2026? A academia irá decidir! Ordene os indicados de cada categoria do <strong class="font-semibold text-amber-300">1º lugar (Melhor Filme)</strong> até a <strong class="font-semibold text-rose-300">última posição (Pior Filme)</strong>. Arraste os cartões para as posições abaixo e gere seu código hash único ao finalizar.
+            </p>
+
+            <!-- Barra de Progresso Geral em Pastel Azul/Cinza (exibida na página de Votação) -->
+            <div id="voting-progress-box" class="max-w-md mx-auto bg-slate-900/60 backdrop-blur-xs border border-blue-300/25 rounded-2xl p-4 shadow-md">
+                <div class="flex items-center justify-between text-xs font-medium mb-2">
+                    <span class="text-blue-200">Progresso da Cédula</span>
+                    <span id="progress-text" class="text-white font-semibold">0 de 0 posicionados</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-blue-300 to-amber-300 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Resumo da Urna (exibido na página de Resultados) -->
+            <div id="results-summary-box" class="hidden max-w-md mx-auto bg-slate-900/60 backdrop-blur-xs border border-amber-300/30 rounded-2xl p-4 shadow-md">
+                <div class="flex items-center justify-between text-xs font-medium">
+                    <span class="text-sky-200">Cédulas Registradas na Urna</span>
+                    <span id="results-ballot-count" class="text-amber-300 font-bold text-sm">0 votos válidos</span>
+                </div>
+            </div>
+
+            <!-- Barra de Ferramentas Debug (Exibida APENAS quando DEBUG !== false) -->
+            <div id="debug-toolbar" class="hidden mt-7 pt-5 border-t border-slate-700/70 flex flex-wrap items-center justify-center gap-2.5">
+                <span id="yaml-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/90 text-sky-200 border border-slate-600">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    Carregando candidates.yaml...
+                </span>
+
+                <button onclick="downloadSampleYaml()" title="Baixar modelo candidates.yaml" class="text-xs font-medium text-slate-100 bg-slate-700/80 hover:bg-slate-600 border border-slate-500/60 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Exemplo YAML</span>
+                </button>
+
+                <label for="yaml-file-input" class="cursor-pointer text-xs font-medium text-slate-900 bg-sky-200 hover:bg-sky-100 border border-sky-300 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs">
+                    <svg class="w-3.5 h-3.5 text-blue-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    <span>Carregar YAML</span>
+                </label>
+                <input id="yaml-file-input" type="file" accept=".yaml,.yml,.txt" class="hidden" onchange="handleYamlFileUpload(event)">
+
+                <button onclick="toggleDecoderModal(true)" class="text-xs font-medium text-amber-950 bg-amber-200 hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                    <svg class="w-3.5 h-3.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    <span>Testar Decodificador</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================= -->
+    <!-- PÁGINA 1: VOTAÇÃO (CÉDULA DRAG AND DROP)                                -->
+    <!-- ======================================================================= -->
+    <main id="page-voting" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+
+        <!-- Aviso discreto apenas em DEBUG quando usando dados padrão por bloqueio CORS local -->
+        <div id="cors-notice" class="hidden mb-8 bg-sky-100/90 border border-sky-300 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-slate-800 shadow-2xs">
+            <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-blue-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                    <p class="font-semibold text-blue-950">Modo de Demonstração Ativo</p>
+                    <p class="text-xs text-slate-700 mt-0.5">Não foi possível ler <code class="bg-white/80 px-1.5 py-0.5 rounded border border-sky-200">./candidates.yaml</code> automaticamente. Você pode votar normalmente com os indicados abaixo ou usar <strong>"Carregar YAML"</strong>.</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('cors-notice').classList.add('hidden')" class="text-xs font-semibold text-blue-800 hover:text-blue-950 px-2.5 py-1 rounded-lg bg-white/70 hover:bg-white self-end sm:self-center cursor-pointer">Dispensar</button>
+        </div>
+
+        <!-- Container onde as categorias/seções do YAML serão renderizadas dinamicamente -->
+        <div id="voting-sections-container" class="space-y-12">
+            <!-- Renderizado via JavaScript -->
+        </div>
+
+        <!-- Área de Ação Final: Criar Código Hash -->
+        <section class="mt-14 bg-gradient-to-br from-slate-50 via-blue-50/80 to-indigo-50/80 border border-blue-200/90 rounded-3xl p-6 sm:p-10 shadow-md text-center">
+            <div class="max-w-xl mx-auto">
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold uppercase tracking-wider mb-3">
+                    Consolidação do Voto
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+                    Finalizar Cédula de Votação
+                </h2>
+                <p class="text-sm text-slate-600 mb-6">
+                    Quando todas as posições estiverem preenchidas, clique abaixo para gerar a assinatura hash exclusiva do seu ranking.
+                </p>
+
+                <!-- Mensagem de validação inline -->
+                <div id="validation-banner" class="hidden mb-5 p-3.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-900 text-sm font-medium">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button id="generate-hash-btn" onclick="generateVoteHash()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-blue-800 to-slate-900 hover:from-blue-700 hover:to-slate-800 text-white font-semibold text-sm tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                        <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        <span>Criar Código Hash</span>
+                    </button>
+
+                    <button onclick="resetAllVotes()" class="w-full sm:w-auto px-5 py-4 rounded-xl bg-white/90 hover:bg-slate-100 text-slate-700 hover:text-slate-950 border border-slate-300 font-medium text-sm transition-colors cursor-pointer">
+                        Limpar Ordem
+                    </button>
+                </div>
+
+                <!-- Resultado do Código Hash Gerado -->
+                <div id="hash-result-card" class="hidden mt-8 pt-8 border-t border-blue-200 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Código Hash Gerado com Sucesso
+                        </span>
+                        <span id="hash-timestamp" class="text-xs text-slate-500 font-medium"></span>
+                    </div>
+
+                    <div class="relative group mt-3">
+                        <textarea id="hash-output" readonly rows="3" class="w-full font-mono text-xs sm:text-sm bg-slate-900 text-sky-300 p-4 rounded-xl border border-slate-700 focus:outline-none select-all resize-none shadow-inner"></textarea>
+                    </div>
+
+                    <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <p class="text-xs text-slate-600">
+                            Copie esta string única para enviá-la à apuração oficial.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button id="copy-hash-btn" onclick="copyHashToClipboard()" class="px-4 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                <span id="copy-btn-label">Copiar Código</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- PÁGINA 2: APURAÇÃO E REVELAÇÃO DOS RESULTADOS (PIOR AO MELHOR + PÓDIO)   -->
+    <!-- ======================================================================= -->
+    <main id="page-results" class="hidden flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+
+        <!-- Painel de Recebimento de Hashes e Cálculo -->
+        <section class="bg-slate-50/95 border border-blue-200 rounded-3xl p-6 sm:p-8 shadow-md mb-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200">
+                <div>
+                    <span class="inline-block text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-full border bg-blue-100 text-blue-900 border-blue-200">
+                        Urna Eletrônica
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-2">
+                        Calcular Apuração
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Cole um ou vários códigos hash (<code class="bg-slate-200/80 px-1.5 py-0.5 rounded text-xs">OS26...</code>, um por linha) para registrar na urna e calcular o ranking oficial.
+                    </p>
+                </div>
+
+                <button type="button" onclick="switchPage('voting')" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer shadow-2xs">
+                    <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <span>Voltar para Votação</span>
+                </button>
+            </div>
+
+            <!-- Feedback de Operação na Urna -->
+            <div id="results-feedback-banner" class="hidden mb-5 p-3.5 rounded-xl text-sm font-medium border"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Entrada de Novos Hashes -->
+                <div class="lg:col-span-7 space-y-3">
+                    <label for="hash-batch-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Inserir Código(s) Hash dos Votantes
+                    </label>
+                    <textarea
+                        id="hash-batch-input"
+                        rows="4"
+                        placeholder="Cole aqui um ou mais códigos OS26.eyJ... (separados por quebra de linha ou espaço)"
+                        class="w-full font-mono text-xs bg-white border border-slate-300 rounded-2xl p-3.5 focus:outline-none focus:border-blue-600 shadow-inner"
+                    ></textarea>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="receiveHashesFromInput()" class="px-5 py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-xs">
+                            <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            <span>Receber Hashes</span>
+                        </button>
+
+                        <button type="button" onclick="calculateElectionResults()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer shadow-md">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            <span>Calcular Resultados</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Hashes Armazenados -->
+                <div class="lg:col-span-5 bg-sky-50/80 border border-sky-200 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800">
+                            Hashes Salvos (<span id="stored-hashes-count">0</span>)
+                        </span>
+                        <button type="button" onclick="clearStoredHashes()" class="text-[11px] font-semibold text-rose-700 hover:text-rose-900 bg-rose-100/80 hover:bg-rose-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                            Limpar Urna
+                        </button>
+                    </div>
+                    <div id="stored-hashes-list" class="max-h-40 overflow-y-auto space-y-2 pr-1">
+                        <!-- Renderizado dinamicamente -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Área de Revelação Dramática dos Resultados -->
+        <div id="results-reveal-wrapper" class="hidden space-y-12">
+            <!-- Renderizado via JS após clicar em Calcular -->
+        </div>
+
+    </main>
+
+    <!-- Footer em Tons de Azul e Cinza -->
+    <footer class="border-t border-slate-300 bg-slate-800 text-slate-300 py-6 text-center text-xs">
+        <div class="max-w-6xl mx-auto px-4">
+            <strong class="text-white font-semibold">Nosso Oscar 2026</strong> • Rafael e Stefanne
+        </div>
+    </footer>
+
+    <!-- Modal de Detalhes do Filme (Aberto ao clicar no pôster) -->
+    <div id="movie-details-modal" onclick="handleMovieModalBackdropClick(event)" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-gradient-to-br from-slate-50 via-blue-50/70 to-indigo-50/70 border border-blue-200 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <!-- Cabeçalho do Modal -->
+            <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-800 text-white px-6 py-4 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="modal-category-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-sky-500/20 text-sky-200 border border-sky-300/30 shrink-0">
+                        Categoria
+                    </span>
+                    <span id="modal-rank-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-300/20 text-amber-200 border border-amber-300/30 truncate">
+                        Aguardando posição
+                    </span>
+                </div>
+                <button type="button" onclick="closeMovieDetailsModal()" title="Fechar (ESC)" class="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Corpo do Modal -->
+            <div class="p-6 sm:p-7 overflow-y-auto">
+                <div class="flex flex-col sm:flex-row gap-6 items-start">
+                    <!-- Pôster Grande -->
+                    <div class="w-40 sm:w-48 aspect-[2/3] mx-auto sm:mx-0 rounded-2xl overflow-hidden bg-slate-200 border-2 border-blue-200 shadow-lg shrink-0 relative flex items-center justify-center">
+                        <img
+                            id="modal-movie-poster"
+                            src=""
+                            alt=""
+                            onerror="handlePosterError(this)"
+                            class="w-full h-full object-cover"
+                        />
+                        <div id="modal-poster-fallback" class="hidden w-full h-full flex-col items-center justify-center bg-gradient-to-br from-slate-800 to-blue-950 text-sky-200 p-4 text-center">
+                            <svg class="w-10 h-10 mb-2 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-xs font-medium text-sky-100">Sem pôster disponível</span>
+                        </div>
+                    </div>
+
+                    <!-- Informações Básicas do Filme -->
+                    <div class="flex-1 min-w-0 space-y-4 w-full">
+                        <div>
+                            <h3 id="modal-movie-title" class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+                                Título do Filme
+                            </h3>
+                            <p id="modal-movie-director" class="text-sm text-blue-900 font-medium mt-1">
+                                Direção: —
+                            </p>
+                        </div>
+
+                        <div id="modal-movie-badges" class="flex flex-wrap gap-2"></div>
+
+                        <div class="bg-white/90 border border-blue-200/80 rounded-2xl p-4 space-y-2">
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-blue-800">Sinopse</span>
+                            <p id="modal-movie-synopsis" class="text-sm text-slate-700 leading-relaxed">—</p>
+                        </div>
+
+                        <div id="modal-movie-cast-box" class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3.5">
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-sky-900 mb-1">Elenco Principal</span>
+                            <p id="modal-movie-cast" class="text-xs sm:text-sm text-slate-800">—</p>
+                        </div>
+
+                        <div id="modal-movie-extra" class="hidden grid grid-cols-2 gap-2.5 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rodapé do Modal com Ação Rápida -->
+            <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-3">
+                <button type="button" id="modal-quick-rank-btn" onclick="toggleMovieRankFromModal()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold transition-colors cursor-pointer">
+                    Adicionar ao Ranking
+                </button>
+                <button type="button" onclick="closeMovieDetailsModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold transition-colors cursor-pointer">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Critério de Desempate 2 (Intermediário quando persiste empate após maior nota) -->
+    <div id="tiebreaker-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-gradient-to-br from-slate-50 via-blue-50 to-amber-50/60 border-2 border-amber-300 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-800 text-white px-6 py-4 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-300/40">
+                        ⚖️ Critério de Desempate 2
+                    </span>
+                </div>
+                <button type="button" onclick="closeTiebreakerModal()" class="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-6 sm:p-7 overflow-y-auto space-y-5">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-slate-900">
+                        Empate Técnico Detectado!
+                    </h3>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Ordene os filmes abaixo para concluir a apuração deste empate.
+                    </p>
+                </div>
+
+                <div id="tiebreaker-groups-container" class="space-y-6">
+                    <!-- Grupos empatados renderizados dinamicamente -->
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-3">
+                <span class="text-xs text-slate-600">Use as setas para alterar a ordem.</span>
+                <button type="button" onclick="confirmTiebreakerResolution()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-800 to-slate-900 hover:from-blue-700 hover:to-slate-800 text-white font-semibold text-xs transition-all cursor-pointer shadow-md">
+                    Confirmar Desempate & Revelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal / Drawer para Testar Decodificador da String Hash -->
+    <div id="decoder-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-slate-50 border border-slate-300 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-5">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-slate-900">Simulador de Apuração / Decodificador</h3>
+                    <p class="text-xs text-slate-600 mt-0.5">Verifique como sua outra aplicação irá decodificar a string gerada.</p>
+                </div>
+                <button onclick="toggleDecoderModal(false)" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-800 mb-1.5">Cole o Código Hash do Votante:</label>
+                    <textarea id="decoder-input" rows="3" placeholder="Cole aqui a string começando com OS26...." class="w-full font-mono text-xs bg-white border border-slate-300 rounded-xl p-3 focus:outline-none focus:border-blue-600"></textarea>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="runDecoderPreview()" class="px-4 py-2 rounded-lg bg-blue-800 text-white text-xs font-semibold hover:bg-blue-900 transition-colors cursor-pointer">
+                        Decodificar String
+                    </button>
+                    <button onclick="fillDecoderWithCurrentHash()" class="px-3 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-medium hover:bg-slate-300 transition-colors cursor-pointer">
+                        Usar Meu Código Atual
+                    </button>
+                </div>
+
+                <div id="decoder-output-container" class="hidden pt-4 border-t border-slate-200">
+                    <span class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">JSON Decodificado & Pontuação Borda:</span>
+                    <pre id="decoder-output" class="bg-slate-900 text-emerald-300 font-mono text-xs p-4 rounded-xl overflow-x-auto"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <script src="app.js"></script>
+</body>
+</html>
