@@ -50,8 +50,8 @@ tailwind.config = {
          * ============================================================================
          * 1. VARIÁVEL DE AMBIENTE / CONFIGURAÇÃO DEBUG E DADOS PADRÃO
          * ============================================================================
-         * Padrão: DEBUG = true. Pode ser sobrescrito via query string (?DEBUG=false)
-         * ou variável global window.DEBUG = false.
+         * Padrão: DEBUG = false. Pode ser sobrescrito via query string (?DEBUG=true)
+         * ou variável global window.DEBUG = true.
          */
         const DEBUG = (() => {
             const urlParams = new URLSearchParams(window.location.search);
@@ -62,7 +62,7 @@ tailwind.config = {
             if (typeof window.DEBUG !== 'undefined') {
                 return Boolean(window.DEBUG);
             }
-            return true;
+            return false;
         })();
 
         // URL padrão obrigatória caso o filme não possua poster no YAML ou falhe o carregamento (definida no <head>)
