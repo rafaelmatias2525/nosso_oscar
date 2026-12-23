@@ -66,7 +66,7 @@ tailwind.config = {
         })();
 
         // URL padrão obrigatória caso o filme não possua poster no YAML ou falhe o carregamento (definida no <head>)
-        const SAMPLE_YAML_TEXT = `# Arquivo candidates.yaml - Nosso Oscar 2026
+        const SAMPLE_YAML_TEXT = `# Arquivo nominees.yaml - Nosso Oscar 2026
 # Lista oficial dos 10 filmes selecionados (Janeiro a Dezembro)
 edicao: "Nosso Oscar 2026"
 categorias:
@@ -182,17 +182,17 @@ categorias:
         synopsis: "Recrutados por Chun-Li para um torneio mundial de artes marciais, os rivais e irmãos de treino Ryu e Ken precisam superar suas diferenças para deter os planos sombrios do ditador M. Bison."
         poster: "./assets/street-fighter.jpg"
 
-      - id: "avengers_doomsday"
-        titulo: "Avengers: Doomsday"
-        diretor: "Anthony Russo, Joe Russo"
-        genre: "Ação • Ficção Científica • Super-Herói"
+      - id: "jumanji_open_world"
+        titulo: "Jumanji: Open World"
+        diretor: "Jake Kasdan"
+        genre: "Aventura • Comédia • Fantasia • Ação"
         year: 2026
-        duration: "A confirmar"
+        duration: "121 min"
         country: "EUA"
         mes_lancamento: "Dezembro"
-        cast: "Chris Hemsworth, Anthony Mackie, Paul Rudd, Tom Hiddleston, Pedro Pascal, Vanessa Kirby, Joseph Quinn, Ebon Moss-Bachrach, Robert Downey Jr."
-        synopsis: "Os maiores heróis da Marvel se reúnem diante de uma ameaça capaz de colocar em risco diferentes mundos e futuros da humanidade."
-        poster: "./assets/avengers-doomsday.jpg"
+        cast: "Dwayne Johnson, Jack Black, Kevin Hart, Karen Gillan, Alex Wolff, Morgan Turner, Ser'Darius Blain, Madison Iseman, Nick Jonas, Danny DeVito"
+        synopsis: "Nossos heróis já escaparam das selvas mutáveis de Jumanji, mas desta vez o jogo sai do console e traz o caos para o mundo real."
+        poster: "./assets/jumanji-open-world.jpg"
 `;
 
         // Estado da aplicação
@@ -227,7 +227,7 @@ categorias:
         window.addEventListener('DOMContentLoaded', async () => {
             applyDebugVisibility();
             setupGlobalKeyboardShortcuts();
-            await loadCandidatesYaml();
+            await loadNomineesYaml();
             renderStoredHashesList();
         });
 
@@ -278,18 +278,18 @@ categorias:
             }
         }
 
-        async function loadCandidatesYaml() {
+        async function loadNomineesYaml() {
             const statusBadge = document.getElementById('yaml-status-badge');
             try {
-                const response = await fetch('./candidates.yaml', { cache: 'no-store' });
+                const response = await fetch('./nominees.yaml', { cache: 'no-store' });
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}`);
                 }
                 const yamlText = await response.text();
-                parseAndInitializeYaml(yamlText, 'candidates.yaml');
+                parseAndInitializeYaml(yamlText, 'nominees.yaml');
 
                 if (statusBadge) {
-                    statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> candidates.yaml carregado`;
+                    statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> nominees.yaml carregado`;
                 }
             } catch (err) {
                 parseAndInitializeYaml(SAMPLE_YAML_TEXT, 'dados padrão (2026)');
@@ -329,7 +329,7 @@ categorias:
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'candidates.yaml';
+            a.download = 'nominees.yaml';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -877,7 +877,7 @@ categorias:
             `).join('');
 
             document.getElementById('modal-movie-synopsis').textContent =
-                movie.synopsis || movie.sinopse || 'Sinopse não disponível no arquivo candidates.yaml.';
+                movie.synopsis || movie.sinopse || 'Sinopse não disponível no arquivo nominees.yaml.';
 
             const castBox = document.getElementById('modal-movie-cast-box');
             const castText = movie.cast || movie.elenco;

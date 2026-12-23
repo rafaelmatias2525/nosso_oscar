@@ -1,4 +1,4 @@
-# Arquivo candidates.yaml - Nosso Oscar 2026
+# Arquivo nominees.yaml - Nosso Oscar 2026
 # Lista oficial dos 10 filmes selecionados (Janeiro a Dezembro)
 edicao: "Nosso Oscar 2026"
 categorias:
@@ -114,15 +114,15 @@ categorias:
         synopsis: "Recrutados por Chun-Li para um torneio mundial de artes marciais, os rivais e irmãos de treino Ryu e Ken precisam superar suas diferenças para deter os planos sombrios do ditador M. Bison."
         poster: "./assets/street-fighter.jpg"
 
-      - id: "avengers_doomsday"
-        titulo: "Avengers: Doomsday"
-        diretor: "Anthony Russo, Joe Russo"
-        genre: "Ação • Ficção Científica • Super-Herói"
+      - id: "jumanji_open_world"
+        titulo: "Jumanji: Open World"
+        diretor: "Jake Kasdan"
+        genre: "Aventura • Comédia • Fantasia • Ação"
         year: 2026
-        duration: "A confirmar"
+        duration: "121 min"
         country: "EUA"
         mes_lancamento: "Dezembro"
-        cast: "Chris Hemsworth, Anthony Mackie, Paul Rudd, Tom Hiddleston, Pedro Pascal, Vanessa Kirby, Joseph Quinn, Ebon Moss-Bachrach, Robert Downey Jr."
-        synopsis: "Os maiores heróis da Marvel se reúnem diante de uma ameaça capaz de colocar em risco diferentes mundos e futuros da humanidade."
-        poster: "./assets/avengers-doomsday.jpg"
+        cast: "Dwayne Johnson, Jack Black, Kevin Hart, Karen Gillan, Alex Wolff, Morgan Turner, Ser'Darius Blain, Madison Iseman, Nick Jonas, Danny DeVito"
+        synopsis: "Nossos heróis já escaparam das selvas mutáveis de Jumanji, mas desta vez o jogo sai do console e traz o caos para o mundo real."
+        poster: "./assets/jumanji-open-world.jpg"
 
