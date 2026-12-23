@@ -72,7 +72,7 @@ edicao: "Nosso Oscar 2026"
 categorias:
   - id: "melhor_filme"
     nome: "Melhor Filme"
-    descricao: "Ordene os 10 filmes do 1º (Melhor Filme do Ano) até a 10ª posição (Pior Filme)."
+    descricao: "Ordene os 10 filmes da 10ª posição (Pior Filme) até o 1º lugar (Melhor Filme do Ano)."
     opcoes:
       - id: "return_to_silent_hill"
         titulo: "Return to Silent Hill"
@@ -375,7 +375,7 @@ categorias:
                 categorias = [{
                     id: 'melhor_filme',
                     nome: 'Melhor Filme',
-                    descricao: 'Ordene os filmes do 1º (Melhor Filme) até a última posição (Pior Filme).',
+                    descricao: 'Ordene os filmes da última posição (Pior Filme) até o 1º lugar (Melhor Filme).',
                     opcoes: parsed.map(normalizeMovieItem)
                 }];
             } else if (Array.isArray(parsed.categorias)) {
@@ -390,7 +390,7 @@ categorias:
                 categorias = [{
                     id: 'melhor_filme',
                     nome: parsed.categoria || 'Melhor Filme',
-                    descricao: parsed.descricao || 'Ordene os filmes do 1º ao último lugar.',
+                    descricao: parsed.descricao || 'Ordene os filmes da última posição (Pior Filme) até o 1º lugar (Melhor Filme).',
                     opcoes: rawList.map(normalizeMovieItem)
                 }];
             } else {
@@ -469,17 +469,17 @@ categorias:
                             </div>
                         </div>
 
-                        <!-- Coluna Direita: Ranking do 1º (Melhor) ao Último (Pior) -->
+                        <!-- Coluna Direita: primeiro o Pior Filme, terminando no Melhor Filme -->
                         <div class="lg:col-span-7 space-y-3">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
-                                    Seu Ranking (1º Melhor → ${total}º Pior Filme)
+                                    Seu Ranking (${total}º Pior Filme → 1º Melhor)
                                 </h3>
                                 <span class="text-[11px] text-slate-500">Arraste ou use + / ↑ ↓</span>
                             </div>
 
                             <div class="space-y-2.5">
-                                ${rankedList.map((movie, slotIdx) => renderRankSlot(cat.id, slotIdx, total, movie)).join('')}
+                                ${rankedList.map((movie, slotIdx) => ({ movie, slotIdx })).reverse().map(({ movie, slotIdx }) => renderRankSlot(cat.id, slotIdx, total, movie)).join('')}
                             </div>
                         </div>
                     </div>
@@ -533,7 +533,7 @@ categorias:
                     <button
                         type="button"
                         onclick="quickAssignNextSlot('${categoryId}', '${movie.id}')"
-                        title="Adicionar à próxima vaga"
+                        title="Adicionar à próxima vaga, começando pelo pior filme"
                         class="w-8 h-8 rounded-xl bg-blue-100 hover:bg-blue-700 text-blue-900 hover:text-white font-bold text-base flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                     >
                         +
@@ -643,19 +643,19 @@ categorias:
                             type="button"
                             onclick="moveSlotItem('${categoryId}', ${slotIdx}, -1)"
                             ${slotIdx === 0 ? 'disabled' : ''}
-                            title="Subir posição"
+                            title="Mover para melhor posição"
                             class="p-1.5 rounded-lg bg-white/90 hover:bg-blue-100 text-slate-700 border border-slate-300 disabled:opacity-30 cursor-pointer"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         <button
                             type="button"
                             onclick="moveSlotItem('${categoryId}', ${slotIdx}, 1)"
                             ${slotIdx === totalCount - 1 ? 'disabled' : ''}
-                            title="Descer posição"
+                            title="Mover para pior posição"
                             class="p-1.5 rounded-lg bg-white/90 hover:bg-blue-100 text-slate-700 border border-slate-300 disabled:opacity-30 cursor-pointer"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
                         </button>
                         <button
                             type="button"
@@ -745,7 +745,13 @@ categorias:
             if (!movie) return;
 
             const list = rankings[categoryId];
-            const emptyIdx = list.findIndex(item => item === null);
+            let emptyIdx = -1;
+            for (let i = list.length - 1; i >= 0; i--) {
+                if (list[i] === null) {
+                    emptyIdx = i;
+                    break;
+                }
+            }
             if (emptyIdx === -1) return;
 
             list[emptyIdx] = movie;
@@ -1001,7 +1007,7 @@ categorias:
                 const list = rankings[cat.id] || [];
                 const missingCount = list.filter(item => item === null).length;
                 if (missingCount > 0) {
-                    showValidationBanner(`Faltam ${missingCount} posição(ões) na categoria "${cat.nome}". Preencha todas as posições do 1º ao ${list.length}º lugar antes de gerar o código hash.`);
+                    showValidationBanner(`Faltam ${missingCount} posição(ões) na categoria "${cat.nome}". Preencha todas as posições da ${list.length}ª (Pior) até a 1ª (Melhor) antes de gerar o código hash.`);
                     return;
                 }
             }
@@ -1179,7 +1185,7 @@ categorias:
                 votingProgressBox.classList.remove('hidden');
                 if (modeLabel) modeLabel.textContent = 'Votação Preferencial';
                 if (subtitleEl) {
-                    subtitleEl.innerHTML = 'Qual será o melhor filme de 2026? A academia irá decidir! Ordene os indicados de cada categoria do <strong class="font-semibold text-amber-300">1º lugar (Melhor Filme)</strong> até a <strong class="font-semibold text-rose-300">última posição (Pior Filme)</strong>. Arraste os cartões para as posições abaixo e gere seu código hash único ao finalizar.';
+                    subtitleEl.innerHTML = 'Qual será o melhor filme de 2026? A academia irá decidir! Ordene os indicados de cada categoria da <strong class="font-semibold text-rose-300">última posição (Pior Filme)</strong> até o <strong class="font-semibold text-amber-300">1º lugar (Melhor Filme)</strong>. Arraste os cartões para as posições abaixo e gere seu código hash único ao finalizar.';
                 }
             }
 

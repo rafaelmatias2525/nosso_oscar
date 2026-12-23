@@ -4,7 +4,7 @@ edicao: "Nosso Oscar 2026"
 categorias:
   - id: "melhor_filme"
     nome: "Melhor Filme"
-    descricao: "Ordene os 10 filmes do 1º (Melhor Filme do Ano) até a 10ª posição (Pior Filme)."
+    descricao: "Ordene os 10 filmes da 10ª posição (Pior Filme) até o 1º lugar (Melhor Filme do Ano)."
     opcoes:
       - id: "return_to_silent_hill"
         titulo: "Return to Silent Hill"
